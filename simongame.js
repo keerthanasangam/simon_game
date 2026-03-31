@@ -1,94 +1,260 @@
+// Game state
 let gameSeq = [];
 let userSeq = [];
-let h2 = document.querySelector("h2");
-
 let started = false;
 let level = 0;
+let maxScore = 0;
+let currentDifficulty = 'easy';
+let gameActive = true;
 
-let maxScore=0;
+const colors = ['red', 'yellow', 'green', 'purple'];
+const colorMap = {
+    'red': 'btn-red',
+    'yellow': 'btn-yellow',
+    'green': 'btn-green',
+    'purple': 'btn-purple'
+};
 
-let btns = ["red", "yellow", "green", "purple"];
+// Difficulty settings
+const difficultySettings = {
+    easy: { flashDuration: 600, pauseBetweenFlash: 300, userResponseTime: 3000 },
+    medium: { flashDuration: 400, pauseBetweenFlash: 200, userResponseTime: 2000 },
+    hard: { flashDuration: 300, pauseBetweenFlash: 150, userResponseTime: 1500 },
+    extreme: { flashDuration: 200, pauseBetweenFlash: 100, userResponseTime: 1000 }
+};
 
+// DOM elements
+const gameBtns = document.querySelectorAll('.btn');
+const messageBox = document.getElementById('message-box');
+const levelDisplay = document.getElementById('level-display');
+const highScoreDisplay = document.getElementById('high-score-display');
+const difficultyDisplay = document.getElementById('difficulty-display');
+const progressFill = document.getElementById('progress-fill');
+const resetBtn = document.getElementById('reset-btn');
+const difficultySelector = document.getElementById('difficulty-selector');
+const gameArea = document.getElementById('game-area');
+const difficultyBtns = document.querySelectorAll('.diff-btn');
+
+// Load high score from localStorage
+function loadHighScore() {
+    const saved = localStorage.getItem('simonGameHighScore');
+    return saved ? parseInt(saved) : 0;
+}
+
+// Save high score to localStorage
+function saveHighScore(score) {
+    localStorage.setItem('simonGameHighScore', score);
+}
+
+// Initialize
+maxScore = loadHighScore();
+highScoreDisplay.innerText = maxScore;
+
+// Difficulty selection
+difficultyBtns.forEach(btn => {
+    btn.addEventListener('click', function () {
+        difficultyBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentDifficulty = this.getAttribute('data-difficulty');
+        difficultyDisplay.innerText = currentDifficulty.charAt(0).toUpperCase() + currentDifficulty.slice(1);
+        startNewGame();
+    });
+});
+
+// Sound effects (using Web Audio API)
+function playSound(frequency, duration) {
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.frequency.value = frequency;
+        oscillator.type = 'sine';
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration / 1000);
+
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + duration / 1000);
+    } catch (e) {
+        // Audio context not supported
+    }
+}
+
+// Button sounds based on color
+const buttonSounds = {
+    red: 400,
+    yellow: 600,
+    green: 800,
+    purple: 1000
+};
+
+// Flash button with animation
 function gameFlash(btn) {
-    btn.classList.add("flash");
-    setTimeout(function () {
-        btn.classList.remove("flash");
-    }, 250);
+    btn.classList.add('flash');
+    const color = btn.getAttribute('data-color');
+    playSound(buttonSounds[color], difficultySettings[currentDifficulty].flashDuration);
+    
+    setTimeout(() => {
+        btn.classList.remove('flash');
+    }, difficultySettings[currentDifficulty].flashDuration);
 }
 
+// User button press feedback
 function userFlash(btn) {
-    btn.classList.add("userflash");
-    setTimeout(function () {
-        btn.classList.remove("userflash");
-    }, 250);
+    btn.classList.add('userflash');
+    const color = btn.getAttribute('data-color');
+    playSound(buttonSounds[color], 150);
+    
+    setTimeout(() => {
+        btn.classList.remove('userflash');
+    }, 150);
 }
 
-let allBtns = document.querySelectorAll(".btn");
-for (btn of allBtns) {
-    btn.addEventListener("click", btnPress);
+// Button press event listener
+gameBtns.forEach(btn => {
+    btn.addEventListener('click', function () {
+        if (!gameActive || !started) return;
+        
+        userFlash(this);
+        const userColor = this.getAttribute('data-color');
+        userSeq.push(userColor);
+        checkAnswer(userSeq.length - 1);
+    });
+});
 
+// Check user's answer
+function checkAnswer(idx) {
+    if (userSeq[idx] === gameSeq[idx]) {
+        if (userSeq.length === gameSeq.length) {
+            gameActive = false;
+            setTimeout(levelUp, 1000);
+        }
+    } else {
+        gameOver();
+    }
+    
+    updateProgressBar();
 }
 
-function btnPress() {
-    // console.log(this);
-    let btn = this;
-    userFlash(btn);
-    userColor = btn.getAttribute("id");
-    userSeq.push(userColor);
-    checkAns(userSeq.length - 1);
-}
-
+// Level up
 function levelUp() {
     level++;
     userSeq = [];
-    // level++;
-    h2.innerText = `Level ${level}`;
-    let randIdx = Math.floor(Math.random() * btns.length);
-    let randColor = btns[randIdx];
-    let randBtn = document.querySelector(`.${randColor}`);
-    // console.log(randIdx);
-    // console.log(randColor);
-    // console.log(randBtn);
-    gameFlash(randBtn);
+    gameActive = true;
+    
+    levelDisplay.innerText = level;
+    messageBox.innerText = `Level ${level}! Get ready...`;
+    
+    playSequence();
+}
+
+// Play the game sequence
+async function playSequence() {
+    gameActive = false;
+    
+    const randIdx = Math.floor(Math.random() * colors.length);
+    const randColor = colors[randIdx];
     gameSeq.push(randColor);
-    console.log(gameSeq);
+    
+    messageBox.innerText = `Watch the sequence! Level ${level}`;
+    
+    for (let i = 0; i < gameSeq.length; i++) {
+        await new Promise(resolve => {
+            setTimeout(() => {
+                const btn = document.getElementById(gameSeq[i]);
+                gameFlash(btn);
+                resolve();
+            }, difficultySettings[currentDifficulty].pauseBetweenFlash);
+        });
+    }
+    
+    gameActive = true;
+    messageBox.innerText = 'Your turn! Copy the sequence';
 }
 
-document.addEventListener("keypress", function () {
-    if (started == false) {
-        console.log("game started");
-        started = true;
-        setTimeout(levelUp, 1000);
-    }
-});
-
-function checkAns(idx) {
-    if (userSeq[idx] === gameSeq[idx]) {
-        if (userSeq.length == gameSeq.length) {
-            levelUp();
-        }
-    } else {
-         if (level > maxScore) {
-            maxScore =level;
-        }
-    console.log("high score",maxScore);
-        h2.innerHTML = `Game over !  Your score was ${level} !! <br> 
-        High Score : ${maxScore} <br>
-        Press any key to start`;
-       
-        document.querySelector("body").style.backgroundColor = "red";
-        setTimeout(function () {
-            document.querySelector("body").style.backgroundColor = "white"
-        }, 150);
-        reset();
-
-    }
-}
-
-function reset() {
-
+// Game over
+function gameOver() {
+    gameActive = false;
     started = false;
+    
+    if (level > maxScore) {
+        maxScore = level;
+        saveHighScore(maxScore);
+        highScoreDisplay.innerText = maxScore;
+        messageBox.innerText = `🎉 New High Score! ${level}\n\nPress any key to play again`;
+        playSound(800, 200);
+        setTimeout(() => playSound(1000, 200), 200);
+    } else {
+        messageBox.innerText = `Game Over! Your Score: ${level}\nHigh Score: ${maxScore}\n\nPress any key to play again`;
+        playSound(300, 400);
+    }
+    
+    // Flash screen
+    document.body.style.animation = 'shake 0.5s';
+    setTimeout(() => {
+        document.body.style.animation = '';
+    }, 500);
+}
+
+// Update progress bar
+function updateProgressBar() {
+    const progress = (userSeq.length / gameSeq.length) * 100;
+    progressFill.style.width = progress + '%';
+}
+
+// Reset game
+function resetGame() {
     gameSeq = [];
     userSeq = [];
     level = 0;
+    started = false;
+    gameActive = true;
+    levelDisplay.innerText = '0';
+    progressFill.style.width = '0%';
+    messageBox.innerText = 'Press any key to start!';
+    difficultySelector.style.display = 'flex';
+    gameArea.style.display = 'none';
+    difficultyBtns.forEach(btn => btn.classList.remove('active'));
 }
+
+// Start new game
+function startNewGame() {
+    gameSeq = [];
+    userSeq = [];
+    level = 0;
+    started = true;
+    gameActive = true;
+    
+    difficultySelector.style.display = 'none';
+    gameArea.style.display = 'block';
+    
+    levelDisplay.innerText = '0';
+    progressFill.style.width = '0%';
+    messageBox.innerText = 'Get ready!';
+    
+    setTimeout(levelUp, 1500);
+}
+
+// Keyboard start
+document.addEventListener('keypress', function () {
+    if (!started && gameArea.style.display !== 'none') {
+        startNewGame();
+    }
+});
+
+// Reset button
+resetBtn.addEventListener('click', resetGame);
+
+// Shake animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+`;
+document.head.appendChild(style);

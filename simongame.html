@@ -3,22 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Simon Says - Advanced Game</title>
     <link rel="stylesheet" href="simongame.css">
 </head>
 <body>
-    <h1>Simon Says Game</h1>
-    <h2>Press any key to start the game</h2> 
-    <div class="btn-container">
-        <div class="line-one">
-            <div class="btn red"  id="red" type="button">1</div>
-            <div class="btn yellow" id="yellow" type="button" >2</div>
+    <div class="container">
+        <header>
+            <h1>⭐ Simon Says Game</h1>
+            <p class="subtitle">Test your memory skills!</p>
+        </header>
+
+        <div class="stats-panel">
+            <div class="stat-box">
+                <span class="stat-label">Level</span>
+                <span class="stat-value" id="level-display">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">High Score</span>
+                <span class="stat-value" id="high-score-display">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Difficulty</span>
+                <span class="stat-value" id="difficulty-display">Easy</span>
+            </div>
         </div>
-        <div class="two-one">
-            <div class="btn purple" id="purple" type="button">3</div>
-            <div class="btn green" id="green" type="button">4</div>
+
+        <div class="difficulty-selector" id="difficulty-selector">
+            <h3>Select Difficulty:</h3>
+            <div class="difficulty-buttons">
+                <button class="diff-btn" data-difficulty="easy">🟢 Easy</button>
+                <button class="diff-btn" data-difficulty="medium">🟡 Medium</button>
+                <button class="diff-btn" data-difficulty="hard">🔴 Hard</button>
+                <button class="diff-btn" data-difficulty="extreme">💀 Extreme</button>
+            </div>
+        </div>
+
+        <div class="game-area" id="game-area" style="display: none;">
+            <div class="btn-container">
+                <div class="btn-row">
+                    <div class="btn btn-red" id="red" data-color="red">
+                        <span class="btn-number">1</span>
+                    </div>
+                    <div class="btn btn-yellow" id="yellow" data-color="yellow">
+                        <span class="btn-number">2</span>
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <div class="btn btn-purple" id="purple" data-color="purple">
+                        <span class="btn-number">3</span>
+                    </div>
+                    <div class="btn btn-green" id="green" data-color="green">
+                        <span class="btn-number">4</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="message-box" id="message-box">Press any key to start!</div>
+            
+            <button class="reset-btn" id="reset-btn">Reset Game</button>
         </div>
     </div>
+
     <script src="simongame.js"></script>
 </body>
 </html>
