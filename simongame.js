@@ -179,6 +179,7 @@ async function playSequence() {
 function gameOver() {
     gameActive = false;
     started = false;
+    stopTipInterval();
     
     if (level > maxScore) {
         maxScore = level;
@@ -218,6 +219,8 @@ function resetGame() {
     difficultySelector.style.display = 'flex';
     gameArea.style.display = 'none';
     difficultyBtns.forEach(btn => btn.classList.remove('active'));
+    stopTipInterval();
+    tipsBox.style.display = 'none';
 }
 
 // Start new game
@@ -234,6 +237,8 @@ function startNewGame() {
     levelDisplay.innerText = '0';
     progressFill.style.width = '0%';
     messageBox.innerText = 'Get ready!';
+    
+    startTipInterval();
     
     setTimeout(levelUp, 1500);
 }
@@ -258,3 +263,81 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+// ========== HELP & TIPS SYSTEM ==========
+
+// Tips array
+const gameTips = [
+    "Each color has a unique sound - listen carefully!",
+    "Focus on the first few colors in the sequence.",
+    "React quickly but don't panic - take your time.",
+    "Your high score is saved - try to beat it!",
+    "Visualize the color pattern in groups of 2-3.",
+    "Start with Easy difficulty to practice.",
+    "Extreme mode is for experts only!",
+    "The game gets faster with each level - stay sharp!",
+    "Watch the screen carefully during the sequence.",
+    "You can see your progress bar on the left!"
+];
+
+// Help modal elements
+const helpBtn = document.getElementById('help-btn');
+const helpModal = document.getElementById('help-modal');
+const closeHelp = document.getElementById('close-help');
+const closeModalBtn = document.getElementById('close-modal-btn');
+const tipsBox = document.getElementById('tips-box');
+const tipsClose = document.getElementById('tips-close');
+const tipText = document.getElementById('tip-text');
+
+// Open help modal
+helpBtn.addEventListener('click', function () {
+    helpModal.classList.add('show');
+});
+
+// Close help modal
+closeHelp.addEventListener('click', function () {
+    helpModal.classList.remove('show');
+});
+
+closeModalBtn.addEventListener('click', function () {
+    helpModal.classList.remove('show');
+});
+
+// Close modal when clicking outside
+window.addEventListener('click', function (event) {
+    if (event.target === helpModal) {
+        helpModal.classList.remove('show');
+    }
+});
+
+// Close tips box
+tipsClose.addEventListener('click', function () {
+    tipsBox.style.display = 'none';
+});
+
+// Show random tip
+function showRandomTip() {
+    const randomTip = gameTips[Math.floor(Math.random() * gameTips.length)];
+    tipText.innerText = randomTip;
+    tipsBox.style.display = 'block';
+    
+    // Auto-hide tips after 5 seconds
+    setTimeout(() => {
+        tipsBox.style.display = 'none';
+    }, 5000);
+}
+
+// Show tips at random intervals during gameplay
+let tipInterval;
+function startTipInterval() {
+    clearInterval(tipInterval);
+    tipInterval = setInterval(() => {
+        if (started && gameActive && Math.random() > 0.7) {
+            showRandomTip();
+        }
+    }, 8000);
+}
+
+function stopTipInterval() {
+    clearInterval(tipInterval);
+}

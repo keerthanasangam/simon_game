@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simon Says - Advanced Game</title>
+    <link rel="stylesheet" href="simongame.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⭐ Simon Says Game</h1>
+            <p class="subtitle">Test your memory skills!</p>
+            <button class="help-btn" id="help-btn">❓ Help</button>
+        </header>
+
+        <div class="stats-panel">
+            <div class="stat-box">
+                <span class="stat-label">Level</span>
+                <span class="stat-value" id="level-display">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">High Score</span>
+                <span class="stat-value" id="high-score-display">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Difficulty</span>
+                <span class="stat-value" id="difficulty-display">Easy</span>
+            </div>
+        </div>
+
+        <div class="difficulty-selector" id="difficulty-selector">
+            <h3>Select Difficulty:</h3>
+            <div class="difficulty-buttons">
+                <button class="diff-btn" data-difficulty="easy">🟢 Easy</button>
+                <button class="diff-btn" data-difficulty="medium">🟡 Medium</button>
+                <button class="diff-btn" data-difficulty="hard">🔴 Hard</button>
+                <button class="diff-btn" data-difficulty="extreme">💀 Extreme</button>
+            </div>
+        </div>
+
+        <div class="game-area" id="game-area" style="display: none;">
+            <div class="btn-container">
+                <div class="btn-row">
+                    <div class="btn btn-red" id="red" data-color="red">
+                        <span class="btn-number">1</span>
+                    </div>
+                    <div class="btn btn-yellow" id="yellow" data-color="yellow">
+                        <span class="btn-number">2</span>
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <div class="btn btn-purple" id="purple" data-color="purple">
+                        <span class="btn-number">3</span>
+                    </div>
+                    <div class="btn btn-green" id="green" data-color="green">
+                        <span class="btn-number">4</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="message-box" id="message-box">Press any key to start!</div>
+            
+            <button class="reset-btn" id="reset-btn">Reset Game</button>
+        </div>
+
+        <!-- Help Modal -->
+        <div class="modal" id="help-modal">
+            <div class="modal-content">
+                <span class="close-btn" id="close-help">&times;</span>
+                <h2>📖 How to Play</h2>
+                
+                <div class="help-section">
+                    <h3>🎮 Game Rules:</h3>
+                    <ol>
+                        <li>Watch the color sequence light up</li>
+                        <li>Repeat the exact same sequence by clicking buttons</li>
+                        <li>Each round adds one more color to memorize</li>
+                        <li>If you make a mistake, the game ends</li>
+                        <li>Try to reach the highest level possible!</li>
+                    </ol>
+                </div>
+
+                <div class="help-section">
+                    <h3>⚙️ Difficulty Levels:</h3>
+                    <ul>
+                        <li><strong>🟢 Easy:</strong> Slower speed, more time to respond</li>
+                        <li><strong>🟡 Medium:</strong> Balanced challenge</li>
+                        <li><strong>🔴 Hard:</strong> Faster sequences, tougher timing</li>
+                        <li><strong>💀 Extreme:</strong> Lightning fast! For experts only</li>
+                    </ul>
+                </div>
+
+                <div class="help-section">
+                    <h3>💡 Tips:</h3>
+                    <ul>
+                        <li>Listen carefully to the audio tones - each color has a unique sound</li>
+                        <li>Focus on patterns within the sequence</li>
+                        <li>React quickly but don't panic</li>
+                        <li>Your high score is saved - try to beat it!</li>
+                    </ul>
+                </div>
+
+                <button class="close-modal-btn" id="close-modal-btn">Got it!</button>
+            </div>
+        </div>
+
+        <!-- Tips Box -->
+        <div class="tips-box" id="tips-box" style="display: none;">
+            <span class="tips-close" id="tips-close">×</span>
+            <strong>💡 Tip:</strong> <span id="tip-text"></span>
+        </div>
+
+    <script src="simongame.js"></script>
+</body>
+</html>
