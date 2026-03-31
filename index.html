@@ -13,6 +13,8 @@
             <p class="subtitle">Test your memory skills!</p>
         </header>
 
+        <button class="help-btn" id="help-btn">❓</button>
+
         <div class="stats-panel">
             <div class="stat-box">
                 <span class="stat-label">Level</span>
@@ -66,7 +68,53 @@
             
             <button class="reset-btn" id="reset-btn">Reset Game</button>
         </div>
-    </div>
+
+        <!-- Help Modal -->
+        <div class="modal" id="help-modal">
+            <div class="modal-content">
+                <span class="close-btn" id="close-help">&times;</span>
+                <h2>📖 How to Play</h2>
+                
+                <div class="help-section">
+                    <h3>🎮 Game Rules:</h3>
+                    <ol>
+                        <li>Watch the color sequence light up</li>
+                        <li>Repeat the exact same sequence by clicking buttons</li>
+                        <li>Each round adds one more color to memorize</li>
+                        <li>If you make a mistake, the game ends</li>
+                        <li>Try to reach the highest level possible!</li>
+                    </ol>
+                </div>
+
+                <div class="help-section">
+                    <h3>⚙️ Difficulty Levels:</h3>
+                    <ul>
+                        <li><strong>🟢 Easy:</strong> Slower speed, more time to respond</li>
+                        <li><strong>🟡 Medium:</strong> Balanced challenge</li>
+                        <li><strong>🔴 Hard:</strong> Faster sequences, tougher timing</li>
+                        <li><strong>💀 Extreme:</strong> Lightning fast! For experts only</li>
+                    </ul>
+                </div>
+
+                <div class="help-section">
+                    <h3>💡 Tips:</h3>
+                    <ul>
+                        <li>Listen carefully to the audio tones - each color has a unique sound</li>
+                        <li>Focus on patterns within the sequence</li>
+                        <li>React quickly but don't panic</li>
+                        <li>Your high score is saved - try to beat it!</li>
+                    </ul>
+                </div>
+
+                <button class="close-modal-btn" id="close-modal-btn">Got it!</button>
+            </div>
+        </div>
+
+        <!-- Tips Box -->
+        <div class="tips-box" id="tips-box" style="display: none;">
+            <span class="tips-close" id="tips-close">×</span>
+            <strong>💡 Tip:</strong> <span id="tip-text"></span>
+        </div>
 
     <script src="simongame.js"></script>
 </body>
