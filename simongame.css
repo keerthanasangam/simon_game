@@ -283,6 +283,45 @@ header h1 {
     transform: translateY(-1px);
 }
 
+.button-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.pause-btn {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+    flex: 1;
+}
+
+.pause-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(243, 156, 18, 0.6);
+}
+
+.pause-btn:active {
+    transform: translateY(-1px);
+}
+
+.pause-btn.resume {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+}
+
+.pause-btn.resume:hover {
+    box-shadow: 0 8px 25px rgba(39, 174, 96, 0.6);
+}
+
 @media (max-width: 768px) {
     .container {
         padding: 25px;
@@ -312,6 +351,15 @@ header h1 {
     }
 
     .diff-btn {
+        width: 100%;
+    }
+
+    .button-group {
+        flex-direction: column;
+    }
+
+    .pause-btn,
+    .reset-btn {
         width: 100%;
     }
 }

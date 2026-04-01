@@ -8,6 +8,7 @@ let currentDifficulty = 'easy';
 let gameActive = true;
 let soundEnabled = true;
 let currentStreak = 0;
+let isPaused = false;
 
 const colors = ['red', 'yellow', 'green', 'purple'];
 const colorMap = {
@@ -34,6 +35,7 @@ const streakDisplay = document.getElementById('streak-display');
 const difficultyDisplay = document.getElementById('difficulty-display');
 const progressFill = document.getElementById('progress-fill');
 const resetBtn = document.getElementById('reset-btn');
+const pauseBtn = document.getElementById('pause-btn');
 const difficultySelector = document.getElementById('difficulty-selector');
 const gameArea = document.getElementById('game-area');
 const difficultyBtns = document.querySelectorAll('.diff-btn');
@@ -70,7 +72,32 @@ soundToggleBtn.addEventListener('click', function () {
     soundEnabled = !soundEnabled;
     soundToggleBtn.classList.toggle('muted');
     soundToggleBtn.innerText = soundEnabled ? '🔊' : '🔇';
-});;
+});
+
+// Pause/Resume functionality
+pauseBtn.addEventListener('click', function () {
+    if (isPaused) {
+        resumeGame();
+    } else {
+        pauseGame();
+    }
+});
+
+function pauseGame() {
+    isPaused = true;
+    gameActive = false;
+    pauseBtn.innerText = '▶️ Resume';
+    pauseBtn.classList.add('resume');
+    messageBox.innerText = '⏸️ PAUSED - Click Resume to continue';
+}
+
+function resumeGame() {
+    isPaused = false;
+    gameActive = true;
+    pauseBtn.innerText = '⏸️ Pause';
+    pauseBtn.classList.remove('resume');
+    messageBox.innerText = 'Your turn! Copy the sequence';
+};
 
 // Sound effects (using Web Audio API)
 function playSound(frequency, duration) {
@@ -129,7 +156,7 @@ function userFlash(btn) {
 // Button press event listener
 gameBtns.forEach(btn => {
     btn.addEventListener('click', function () {
-        if (!gameActive || !started) return;
+        if (!gameActive || !started || isPaused) return;
         
         userFlash(this);
         const userColor = this.getAttribute('data-color');
@@ -194,8 +221,12 @@ async function playSequence() {
 function gameOver() {
     gameActive = false;
     started = false;
+    isPaused = false;
     currentStreak = 0;
     streakDisplay.innerText = '0';
+    pauseBtn.style.display = 'none';
+    pauseBtn.innerText = '⏸️ Pause';
+    pauseBtn.classList.remove('resume');
     stopTipInterval();
     
     if (level > maxScore) {
@@ -230,6 +261,7 @@ function resetGame() {
     level = 0;
     currentStreak = 0;
     started = false;
+    isPaused = false;
     gameActive = true;
     levelDisplay.innerText = '0';
     streakDisplay.innerText = '0';
@@ -237,6 +269,9 @@ function resetGame() {
     messageBox.innerText = 'Press any key to start!';
     difficultySelector.style.display = 'flex';
     gameArea.style.display = 'none';
+    pauseBtn.style.display = 'none';
+    pauseBtn.innerText = '⏸️ Pause';
+    pauseBtn.classList.remove('resume');
     difficultyBtns.forEach(btn => btn.classList.remove('active'));
     stopTipInterval();
     tipsBox.style.display = 'none';
@@ -249,9 +284,11 @@ function startNewGame() {
     level = 0;
     started = true;
     gameActive = true;
+    isPaused = false;
     
     difficultySelector.style.display = 'none';
     gameArea.style.display = 'block';
+    pauseBtn.style.display = 'inline-block';
     
     levelDisplay.innerText = '0';
     progressFill.style.width = '0%';
