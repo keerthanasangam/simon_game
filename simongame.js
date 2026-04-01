@@ -6,6 +6,8 @@ let level = 0;
 let maxScore = 0;
 let currentDifficulty = 'easy';
 let gameActive = true;
+let soundEnabled = true;
+let currentStreak = 0;
 
 const colors = ['red', 'yellow', 'green', 'purple'];
 const colorMap = {
@@ -28,12 +30,14 @@ const gameBtns = document.querySelectorAll('.btn');
 const messageBox = document.getElementById('message-box');
 const levelDisplay = document.getElementById('level-display');
 const highScoreDisplay = document.getElementById('high-score-display');
+const streakDisplay = document.getElementById('streak-display');
 const difficultyDisplay = document.getElementById('difficulty-display');
 const progressFill = document.getElementById('progress-fill');
 const resetBtn = document.getElementById('reset-btn');
 const difficultySelector = document.getElementById('difficulty-selector');
 const gameArea = document.getElementById('game-area');
 const difficultyBtns = document.querySelectorAll('.diff-btn');
+const soundToggleBtn = document.getElementById('sound-toggle-btn');
 
 // Load high score from localStorage
 function loadHighScore() {
@@ -61,8 +65,17 @@ difficultyBtns.forEach(btn => {
     });
 });
 
+// Sound toggle
+soundToggleBtn.addEventListener('click', function () {
+    soundEnabled = !soundEnabled;
+    soundToggleBtn.classList.toggle('muted');
+    soundToggleBtn.innerText = soundEnabled ? '🔊' : '🔇';
+});;
+
 // Sound effects (using Web Audio API)
 function playSound(frequency, duration) {
+    if (!soundEnabled) return;
+    
     try {
         const audioContext = new (window.AudioContext || window.webkitAudioContext)();
         const oscillator = audioContext.createOscillator();
@@ -142,10 +155,12 @@ function checkAnswer(idx) {
 // Level up
 function levelUp() {
     level++;
+    currentStreak++;
     userSeq = [];
     gameActive = true;
     
     levelDisplay.innerText = level;
+    streakDisplay.innerText = currentStreak;
     messageBox.innerText = `Level ${level}! Get ready...`;
     
     playSequence();
@@ -179,6 +194,8 @@ async function playSequence() {
 function gameOver() {
     gameActive = false;
     started = false;
+    currentStreak = 0;
+    streakDisplay.innerText = '0';
     stopTipInterval();
     
     if (level > maxScore) {
@@ -211,9 +228,11 @@ function resetGame() {
     gameSeq = [];
     userSeq = [];
     level = 0;
+    currentStreak = 0;
     started = false;
     gameActive = true;
     levelDisplay.innerText = '0';
+    streakDisplay.innerText = '0';
     progressFill.style.width = '0%';
     messageBox.innerText = 'Press any key to start!';
     difficultySelector.style.display = 'flex';
